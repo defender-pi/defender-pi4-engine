@@ -1,0 +1,3 @@
+/mnt/c/Users/Swarag/defender/Yolo26_max_wsl_no_vulkan/build/CMakeFiles/YoloV8.dir
+/mnt/c/Users/Swarag/defender/Yolo26_max_wsl_no_vulkan/build/CMakeFiles/edit_cache.dir
+/mnt/c/Users/Swarag/defender/Yolo26_max_wsl_no_vulkan/build/CMakeFiles/rebuild_cache.dir
