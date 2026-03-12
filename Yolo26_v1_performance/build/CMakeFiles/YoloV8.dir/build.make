@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /mnt/c/Users/Swarag/defender/Yolo11_v1_debug
+CMAKE_SOURCE_DIR = /mnt/c/Users/Swarag/defender/Yolo26_v1_performance
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build
+CMAKE_BINARY_DIR = /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build
 
 # Include any dependencies generated for this target.
 include CMakeFiles/YoloV8.dir/depend.make
@@ -72,44 +72,44 @@ include CMakeFiles/YoloV8.dir/flags.make
 CMakeFiles/YoloV8.dir/yolov8main.cpp.o: CMakeFiles/YoloV8.dir/flags.make
 CMakeFiles/YoloV8.dir/yolov8main.cpp.o: ../yolov8main.cpp
 CMakeFiles/YoloV8.dir/yolov8main.cpp.o: CMakeFiles/YoloV8.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/YoloV8.dir/yolov8main.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/yolov8main.cpp.o -MF CMakeFiles/YoloV8.dir/yolov8main.cpp.o.d -o CMakeFiles/YoloV8.dir/yolov8main.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yolov8main.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/YoloV8.dir/yolov8main.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/yolov8main.cpp.o -MF CMakeFiles/YoloV8.dir/yolov8main.cpp.o.d -o CMakeFiles/YoloV8.dir/yolov8main.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yolov8main.cpp
 
 CMakeFiles/YoloV8.dir/yolov8main.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/YoloV8.dir/yolov8main.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yolov8main.cpp > CMakeFiles/YoloV8.dir/yolov8main.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yolov8main.cpp > CMakeFiles/YoloV8.dir/yolov8main.cpp.i
 
 CMakeFiles/YoloV8.dir/yolov8main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/YoloV8.dir/yolov8main.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yolov8main.cpp -o CMakeFiles/YoloV8.dir/yolov8main.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yolov8main.cpp -o CMakeFiles/YoloV8.dir/yolov8main.cpp.s
 
 CMakeFiles/YoloV8.dir/yoloV8.cpp.o: CMakeFiles/YoloV8.dir/flags.make
 CMakeFiles/YoloV8.dir/yoloV8.cpp.o: ../yoloV8.cpp
 CMakeFiles/YoloV8.dir/yoloV8.cpp.o: CMakeFiles/YoloV8.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/YoloV8.dir/yoloV8.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/yoloV8.cpp.o -MF CMakeFiles/YoloV8.dir/yoloV8.cpp.o.d -o CMakeFiles/YoloV8.dir/yoloV8.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yoloV8.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/YoloV8.dir/yoloV8.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/yoloV8.cpp.o -MF CMakeFiles/YoloV8.dir/yoloV8.cpp.o.d -o CMakeFiles/YoloV8.dir/yoloV8.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yoloV8.cpp
 
 CMakeFiles/YoloV8.dir/yoloV8.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/YoloV8.dir/yoloV8.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yoloV8.cpp > CMakeFiles/YoloV8.dir/yoloV8.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yoloV8.cpp > CMakeFiles/YoloV8.dir/yoloV8.cpp.i
 
 CMakeFiles/YoloV8.dir/yoloV8.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/YoloV8.dir/yoloV8.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yoloV8.cpp -o CMakeFiles/YoloV8.dir/yoloV8.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yoloV8.cpp -o CMakeFiles/YoloV8.dir/yoloV8.cpp.s
 
 CMakeFiles/YoloV8.dir/metrics_logger.cpp.o: CMakeFiles/YoloV8.dir/flags.make
 CMakeFiles/YoloV8.dir/metrics_logger.cpp.o: ../metrics_logger.cpp
 CMakeFiles/YoloV8.dir/metrics_logger.cpp.o: CMakeFiles/YoloV8.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/YoloV8.dir/metrics_logger.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/metrics_logger.cpp.o -MF CMakeFiles/YoloV8.dir/metrics_logger.cpp.o.d -o CMakeFiles/YoloV8.dir/metrics_logger.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/metrics_logger.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/YoloV8.dir/metrics_logger.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/YoloV8.dir/metrics_logger.cpp.o -MF CMakeFiles/YoloV8.dir/metrics_logger.cpp.o.d -o CMakeFiles/YoloV8.dir/metrics_logger.cpp.o -c /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/metrics_logger.cpp
 
 CMakeFiles/YoloV8.dir/metrics_logger.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/YoloV8.dir/metrics_logger.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/metrics_logger.cpp > CMakeFiles/YoloV8.dir/metrics_logger.cpp.i
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/metrics_logger.cpp > CMakeFiles/YoloV8.dir/metrics_logger.cpp.i
 
 CMakeFiles/YoloV8.dir/metrics_logger.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/YoloV8.dir/metrics_logger.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/metrics_logger.cpp -o CMakeFiles/YoloV8.dir/metrics_logger.cpp.s
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/metrics_logger.cpp -o CMakeFiles/YoloV8.dir/metrics_logger.cpp.s
 
 # Object files for target YoloV8
 YoloV8_OBJECTS = \
@@ -182,7 +182,7 @@ YoloV8: /usr/lib/x86_64-linux-gnu/libopencv_photo.so.4.5.4d
 YoloV8: /usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.5.4d
 YoloV8: /usr/lib/x86_64-linux-gnu/libopencv_core.so.4.5.4d
 YoloV8: CMakeFiles/YoloV8.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX executable YoloV8"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX executable YoloV8"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/YoloV8.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -194,6 +194,6 @@ CMakeFiles/YoloV8.dir/clean:
 .PHONY : CMakeFiles/YoloV8.dir/clean
 
 CMakeFiles/YoloV8.dir/depend:
-	cd /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /mnt/c/Users/Swarag/defender/Yolo11_v1_debug /mnt/c/Users/Swarag/defender/Yolo11_v1_debug /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles/YoloV8.dir/DependInfo.cmake --color=$(COLOR)
+	cd /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /mnt/c/Users/Swarag/defender/Yolo26_v1_performance /mnt/c/Users/Swarag/defender/Yolo26_v1_performance /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles/YoloV8.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/YoloV8.dir/depend
 

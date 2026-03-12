@@ -1,7 +1,7 @@
 CMakeFiles/YoloV8.dir/yoloV8.cpp.o: \
- /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yoloV8.cpp \
+ /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yoloV8.cpp \
  /usr/include/stdc-predef.h \
- /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/yoloV8.h \
+ /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/yoloV8.h \
  /usr/include/opencv4/opencv2/core/core.hpp \
  /usr/include/opencv4/opencv2/core.hpp \
  /usr/include/opencv4/opencv2/core/cvdef.h \

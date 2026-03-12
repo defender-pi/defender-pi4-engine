@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /mnt/c/Users/Swarag/defender/Yolo11_v1_debug
+CMAKE_SOURCE_DIR = /mnt/c/Users/Swarag/defender/Yolo26_v1_performance
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build
+CMAKE_BINARY_DIR = /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/Swarag/defender/Yolo11_v1_debug/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /mnt/c/Users/Swarag/defender/Yolo26_v1_performance/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target

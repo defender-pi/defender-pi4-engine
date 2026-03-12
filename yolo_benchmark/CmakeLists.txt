@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.16)
+project(benchmark_ncnn CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# ---------------------------------------------------------------------------
+# Paths – point at your existing ncnn build inside defender/
+# Edit NCNN_ROOT if your build folder differs.
+# ---------------------------------------------------------------------------
+
+# ncnn install – nested path discovered from actual build output:
+#   defender/ncnn/ncnn/build/install/
+set(NCNN_ROOT "/mnt/c/Users/Swarag/defender/ncnn/ncnn/build/install"
+    CACHE PATH "Path to ncnn install prefix")
+
+# OpenCV – assumes a standard installation; adjust if needed.
+find_package(OpenCV REQUIRED)
+
+# ncnn – prefer a proper CMake config if available, otherwise fall back to
+# manual target so the user doesn't have to install ncnn system-wide.
+find_package(ncnn QUIET
+    PATHS "${NCNN_ROOT}/lib/cmake/ncnn"
+          "${NCNN_ROOT}"
+    NO_DEFAULT_PATH
+)
+
+if (NOT ncnn_FOUND)
+    message(STATUS "ncnn CMake config not found – using manual target")
+
+    add_library(ncnn STATIC IMPORTED)
+    set_target_properties(ncnn PROPERTIES
+        IMPORTED_LOCATION             "${NCNN_ROOT}/lib/libncnn.a"
+        INTERFACE_INCLUDE_DIRECTORIES "${NCNN_ROOT}/include/ncnn"
+    )
+
+    # Required system libs on Linux
+    find_package(Threads REQUIRED)
+    set_property(TARGET ncnn APPEND PROPERTY
+        INTERFACE_LINK_LIBRARIES Threads::Threads ${CMAKE_DL_LIBS}
+    )
+
+    # Vulkan is optional; link only when the user built ncnn with Vulkan support.
+    option(NCNN_VULKAN "Link Vulkan (only if ncnn was built with Vulkan)" OFF)
+    if (NCNN_VULKAN)
+        find_package(Vulkan REQUIRED)
+        target_link_libraries(ncnn INTERFACE Vulkan::Vulkan)
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
+# Executable
+# ---------------------------------------------------------------------------
+
+add_executable(benchmark_ncnn scripts/benchmark_ncnn.cpp)
+
+target_link_libraries(benchmark_ncnn
+    PRIVATE
+        ncnn
+        ${OpenCV_LIBS}
+)
