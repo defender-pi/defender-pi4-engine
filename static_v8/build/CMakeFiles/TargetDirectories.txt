@@ -1,0 +1,3 @@
+/home/defender/static_v8/build/CMakeFiles/YoloV8.dir
+/home/defender/static_v8/build/CMakeFiles/edit_cache.dir
+/home/defender/static_v8/build/CMakeFiles/rebuild_cache.dir

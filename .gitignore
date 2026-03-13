@@ -1,0 +1,61 @@
+# ignore everything
+*
+
+# allow directories so git can traverse them
+!*/
+
+# allow gitignore itself
+!.gitignore
+
+# =========================
+# ALLOW THESE FILES
+# =========================
+!defender_server.py
+
+# =========================
+# ALLOW THESE FOLDERS
+# =========================
+!yolo_benchmark/
+
+!custom_model/
+!v11nano/
+!v26nano/
+!yolo/
+!static_v8/
+
+!Yolo11_v1_test/
+!Yolo26_debug/
+!Yolo26_testing/
+!Yolo26_v1_performance/
+!Yolo26_v2/
+!Yolo26_v3/
+!YoloV8/
+!YoloV8_testing/
+!YoloV8-ncnn-Raspberry-Pi-4/
+
+# allow contents inside those folders
+!yolo_benchmark/**
+
+!custom_model/**
+!v11nano/**
+!v26nano/**
+!yolo/**
+!static_v8/**
+
+!Yolo11_v1_test/**
+!Yolo26_debug/**
+!Yolo26_testing/**
+!Yolo26_v1_performance/**
+!Yolo26_v2/**
+!Yolo26_v3/**
+!YoloV8/**
+!YoloV8_testing/**
+!YoloV8-ncnn-Raspberry-Pi-4/**
+
+# =========================
+# IGNORE THESE FILES
+# =========================
+esp32s3_client.py
+esp_ghost.py
+webcam.py
+ncnn/

@@ -1,0 +1,3 @@
+/home/defender/Yolo26_testing/build/CMakeFiles/YoloV8.dir
+/home/defender/Yolo26_testing/build/CMakeFiles/edit_cache.dir
+/home/defender/Yolo26_testing/build/CMakeFiles/rebuild_cache.dir

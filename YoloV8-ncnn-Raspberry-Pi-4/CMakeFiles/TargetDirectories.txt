@@ -1,0 +1,3 @@
+/home/defender/YoloV8-ncnn-Raspberry-Pi-4/CMakeFiles/YoloV8.dir
+/home/defender/YoloV8-ncnn-Raspberry-Pi-4/CMakeFiles/edit_cache.dir
+/home/defender/YoloV8-ncnn-Raspberry-Pi-4/CMakeFiles/rebuild_cache.dir
