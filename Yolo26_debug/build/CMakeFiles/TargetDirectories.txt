@@ -1,3 +1,0 @@
-/mnt/c/Users/Swarag/defender/Yolo26_testing copy/build/CMakeFiles/YoloV8.dir
-/mnt/c/Users/Swarag/defender/Yolo26_testing copy/build/CMakeFiles/edit_cache.dir
-/mnt/c/Users/Swarag/defender/Yolo26_testing copy/build/CMakeFiles/rebuild_cache.dir

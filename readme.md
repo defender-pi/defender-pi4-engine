@@ -81,24 +81,24 @@ A comprehensive real-time object detection system for African wildlife with auto
 
 | Folder | Purpose |
 |--------|---------|
-| **`Yolo26_v3/`** | Latest v26 production model (RECOMMENDED for deployment) |
-| **`turret_target/`** | ESP32/Arduino servo control & firmware |
-| **`yolo_benchmark/`** | Performance benchmarking framework for model comparison |
-| **`custom_model-26-african/`** | Custom NCNN model for African wildlife |
-| **`ncnn/`** | NCNN neural network framework source & binaries |
-| **`v11nano/`** , **`v26nano/`** | Pre-trained model files (PyTorch, ONNX, NCNN) |
-| **`compute_calculate/`** | Distance/angle computation utilities |
-| **`Yolo11_v1_*` , `Yolo26_*`** | Various model versions & experiments |
+| **`Yolo26_v3/`** | ✅ **PRIMARY** - Production inference server (NCNN optimized) |
+| **`turret_target/`** | ESP32/Arduino servo control & PTZ firmware |
+| **`model26-african+coco/`** | Fine-tuned NCNN model for African wildlife |
+| **`v26nano/`** | YOLOv26 Nano model files (PyTorch, ONNX, NCNN) |
+| **`v11nano/`** | YOLOv11 Nano model files (reference/legacy) |
+| **`yolo_benchmark/`** | Performance comparison framework (PyTorch vs ONNX vs NCNN) |
+| **`ncnn/`** | NCNN framework source (core inference library) |
 
 ### Root Level Files
 
 | File | Purpose |
 |------|---------|
-| **`track.py`** | Targeting algorithm & Kalman filtering |
-| **`ptz_bridge.py`** | Main controller - bridges Pi inference to ESP32 |
+| **`ptz_bridge.py`** | Main PTZ controller - bridges Pi inference to ESP32 servo |
+| **`track.py`** | Targeting algorithm & Kalman filter tracking |
+| **`tracker.py`** | Object tracking & persistence engine |
 | **`live-cam.py`** | Webcam capture & streaming utility |
-| **`tracker.py`** | Object tracking implementation |
-| **`best.pt`** | Best PyTorch model checkpoint |
+| **`best.pt`** | Backup YOLOv8 model checkpoint |
+| **`yolov8n.pt`** | YOLOv8 Nano baseline model |
 
 ---
 
@@ -195,12 +195,12 @@ python ptz_bridge.py --esp 192.168.1.100
 
 See individual README files in each folder for detailed information:
 
-- **[Yolo26_v3/README.md](Yolo26_v3/README.md)** - Production detection model
-- **[turret_target/README.md](turret_target/README.md)** - Servo/PTZ control
-- **[yolo_benchmark/README.md](yolo_benchmark/README.md)** - Model benchmarking
-- **[ncnn/README.md](ncnn/README.md)** - NCNN framework
-- **[v11nano/README.md](v11nano/README.md)** - YOLOv11 models
-- **[v26nano/README.md](v26nano/README.md)** - YOLOv26 models
+- **[Yolo26_v3/README.md](Yolo26_v3/README.md)** - Production detection server (PRIMARY)
+- **[turret_target/README.md](turret_target/README.md)** - Servo & PTZ control system
+- **[model26-african+coco/README.md](model26-african+coco/README.md)** - Fine-tuned detection model
+- **[v26nano/README.md](v26nano/README.md)** - YOLOv26 Nano model formats
+- **[v11nano/README.md](v11nano/README.md)** - YOLOv11 Nano model (reference)
+- **[yolo_benchmark/README.md](yolo_benchmark/README.md)** - Model benchmarking framework
 
 ---
 

@@ -7,9 +7,9 @@ ESP32/Arduino firmware and Python utilities for controlling pan-tilt-zoom (PTZ) 
 ## 📋 Overview
 
 This folder contains the complete servo/turret control stack:
-- **ESP32 Firmware** - Servo driver & UDP receiver
-- **Arduino Sketches** - Legacy Arduino implementations
-- **Python Utilities** - Angle calculation & servo control
+- **ESP32/Arduino Sketches** - Servo driver & UDP receiver firmware
+- **Python Utilities** - Angle calculation & servo control scripts
+- **Testing Tools** - Serial communication testing & diagnostics
 
 ---
 
@@ -17,25 +17,17 @@ This folder contains the complete servo/turret control stack:
 
 ```
 turret_target/
-├── claude/                 # Claude AI optimized version
-│   ├── defender.py        # Python servo controller
-│   ├── esp32.ino          # ESP32 firmware (RECOMMENDED)
-│   └── readme.md          # Documentation
-│
-├── gpt/                   # GPT-optimized version
-│   ├── defender.py
-│   ├── esp32.ino
-│   └── reademe.md
-│
-├── arduino/               # Generic Arduino support
-│   ├── Angles.py         # Angle calculation
-│   ├── app.py            # Simple test app
-│   ├── code.ino          # Arduino sketch
+├── arduino/                    # Arduino sketches & angle utilities
+│   ├── Angles.py              # Angle calculation utility (Python)
+│   ├── app.py                 # Simple test application
+│   ├── code.ino               # Generic Arduino servo code
 │   └── __pycache__/
 │
-└── serial_test/          # Serial communication testing
-    ├── esp32.ino        # Test firmware
-    └── serial_test.py   # Test utilities
+├── serial_test/               # Serial communication testing
+│   ├── esp32.ino             # ESP32 diagnostic firmware
+│   └── serial_test.py        # Serial port testing tool
+│
+└── README.md                  # This file
 ```
 
 ---
@@ -95,29 +87,35 @@ GND ────────────────────► Buzzer−
    - Tools → Board Manager → Search "ESP32" → Install
    
 3. Select Board: Tools → Board → ESP32 Dev Module
-4. Open: turret_target/claude/esp32.ino
+4. Open: turret_target/arduino/code.ino
 5. Connect ESP32 via USB
-6. Tools → Upload
+6. Tools → Upload Port → Select COM port
+7. Tools → Upload
 ```
 
-**Option B: PlatformIO**
-```bash
-cd turret_target/claude
-pio run -t upload
+**Option B: Using serial_test/esp32.ino (Diagnostic Firmware)**
+```
+If you want to test serial communication first:
+1. Open: turret_target/serial_test/esp32.ino
+2. Upload same as above
+3. Use serial_test.py to test connectivity
 ```
 
 ### 2. Connect to Laptop
 
+From the main DEFENDER controller (ptz_bridge.py):
 ```bash
-# From laptop controller (ptz_bridge.py)
 python ptz_bridge.py --esp 192.168.1.100
 ```
 
 ### 3. Test Servo Movement
 
 ```python
-# Python test
-python turret_target/arduino/app.py
+# Test movementfrom turret_target/arduino/Angles import calculate_angles
+
+# Simulate bounding box
+pan, tilt = calculate_angles(320, 240, 640, 480)
+print(f"Pan: {pan}°, Tilt: {tilt}°")
 ```
 
 ---
@@ -152,41 +150,52 @@ Formula: pulse_width = 1000 + (angle * 5.55)
 ### Using Angles.py
 
 ```python
-from Angles import calculate_angles
+from arduino.Angles import calculate_angles
 
 # Bounding box from YOLO detection
-# (x_center, y_center, width, frame_width, frame_height)
+# (x_center, y_center, frame_width, frame_height)
 pan_angle, tilt_angle = calculate_angles(
-    bbox=(320, 240, 100, 640, 480),
-    camera_fov=(62.2, 48.8)
+    bbox_x=320,           # X center of detection
+    bbox_y=240,           # Y center of detection
+    frame_width=640,      # Frame width
+    frame_height=480      # Frame height
 )
 
-# Result: (pan_angle, tilt_angle) as integers for servo PWM
+# Result: (pan_angle, tilt_angle) as integers 0-180
 print(f"Pan: {pan_angle}°, Tilt: {tilt_angle}°")
 ```
 
-### Using defender.py
+### Testing with app.py
 
 ```python
-from defender import ServoController
+# Simple test application
+python turret_target/arduino/app.py
 
-controller = ServoController(
-    esp_ip="192.168.1.100",
-    esp_port=5005
-)
+# Prompts for angle values and tests servo movement
+```
 
-# Send target angles
-controller.move_to(pan=120, tilt=80)
+### Direct UDP Control
 
-# Stop and center
-controller.center()
+To send angles to ESP32 directly:
 
-# Toggle LED
-controller.led_on()
-controller.led_off()
+```python
+import socket
+import struct
 
-# Sound buzzer
-controller.buzzer(duration_ms=200)
+# ESP32 connection
+esp32_ip = "192.168.1.100"
+esp32_port = 5005
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+# Send pan=120°, tilt=80°, LED=ON
+pan_angle = 120
+tilt_angle = 80
+led_state = 1
+
+message = struct.pack('<HHB', pan_angle, tilt_angle, led_state)
+sock.sendto(message, (esp32_ip, esp32_port))
+sock.close()
 ```
 
 ---
@@ -246,7 +255,7 @@ print('UDP sent to ESP32')
 
 ### ESP32 Firmware Settings
 
-Edit in `esp32.ino`:
+Edit in `arduino/code.ino` or `serial_test/esp32.ino`:
 ```cpp
 #define PAN_PIN 12          // GPIO for pan servo
 #define TILT_PIN 13         // GPIO for tilt servo
@@ -261,14 +270,15 @@ Edit in `esp32.ino`:
 #define WIFI_PASS "pass"    // Your WiFi password
 ```
 
-### Python Controller Settings
+### Python Configuration
 
-Edit in `defender.py`:
+Edit when using Angles.py:
 ```python
-ESP32_IP = "192.168.1.100"
-ESP32_PORT = 5005
-MOVE_SPEED = 10  # degrees per step
-LED_PWM = 255    # 0-255 brightness
+# Default camera parameters (Pi Camera V2)
+HFOV = 62.2        # Horizontal field of view
+VFOV = 48.8        # Vertical field of view
+FRAME_W = 640      # Frame width
+FRAME_H = 480      # Frame height
 ```
 
 ---
@@ -347,15 +357,35 @@ def move_to(self, pan, tilt):
 
 | File | Purpose |
 |------|---------|
-| `claude/esp32.ino` | Main ESP32 firmware (recommended) |
-| `claude/defender.py` | Python UDP servo controller |
-| `gpt/esp32.ino` | Alternative ESP32 firmware |
-| `gpt/defender.py` | Alternative Python controller |
-| `arduino/Angles.py` | Angle calculation utilities |
-| `arduino/app.py` | Test application |
-| `arduino/code.ino` | Generic Arduino sketch |
-| `serial_test/esp32.ino` | Diagnostic firmware |
-| `serial_test/serial_test.py` | Serial port testing |
+| `arduino/Angles.py` | Angle calculation from bounding box (camera geometry) |
+| `arduino/app.py` | Simple test application for angle calculation |
+| `arduino/code.ino` | Generic Arduino servo control sketch |
+| `serial_test/esp32.ino` | Diagnostic ESP32 firmware for testing |
+| `serial_test/serial_test.py` | Serial port testing & communication diagnostics |
+
+---
+
+## 📂 Component Integration
+
+### arduino/ Folder
+- **Angles.py:** Pure calculation module (no I/O)
+  ```python
+  pan, tilt = calculate_angles(x, y, w, h)
+  ```
+- **app.py:** Interactive test tool
+  ```bash
+  python app.py
+  ```
+- **code.ino:** Generic Arduino board support (reference)
+
+### serial_test/ Folder
+- **esp32.ino:** Diagnostic firmware for testing
+  - Useful for verifying GPIO connectivity
+  - Serial echo testing
+- **serial_test.py:** Test serial communication
+  ```bash
+  python serial_test.py
+  ```
 
 ---
 

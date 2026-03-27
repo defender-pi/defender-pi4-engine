@@ -1,38 +1,144 @@
+# this is node cam program used to stream while using a webcam on win/linux camera machine
+
+
+import argparse
+import socket
+import struct
 import cv2
-from ultralytics import YOLO
+import numpy as np
+import time
 
-# Load your friend's trained model
-# Ensure 'best.pt' is in the same directory as this script, or provide the full path
-model = YOLO("best.pt") 
-print(model.names)
+# --- CLI ARGUMENT PARSING ---
+parser = argparse.ArgumentParser(description="DEFENDER Edge Camera Client")
+parser.add_argument('--wsl', action='store_true', help="Route traffic to WSL (127.0.0.1) instead of the Pi")
+parser.add_argument('--ip', type=str, help="Manually override the target IP address")
+args = parser.parse_args()
 
-# Open the laptop's default camera (index 0)
+# --- NETWORK CONFIGURATION ---
+PORT = 8888
+
+# Determine the target IP based on the flags provided
+if args.ip:
+    TARGET_IP = args.ip
+    print(f"[*] ENGINE MODE: Custom IP Override -> {TARGET_IP}:{PORT}")
+elif args.wsl:
+    TARGET_IP = '127.0.0.1'
+    print(f"[*] ENGINE MODE: WSL Local Testing -> {TARGET_IP}:{PORT}")
+else:
+    TARGET_IP = '100.122.74.118'  # Default Prod IP
+    print(f"[*] ENGINE MODE: Raspberry Pi (Tailscale) -> {TARGET_IP}:{PORT}")
+
+
+# --- INFERENCE CONFIGURATION ---
+TARGET_SIZE = 416
+CLASS_NAMES = {0: "Buffalo", 1: "Elephant", 2: "Rhino", 3: "Zebra"}
+COLORS = [(255, 255, 0), (0, 69, 255), (0, 215, 255), (0, 255, 0)] # BGR format
+
+def recvall(sock, n):
+    """Safely pulls exact byte counts from the TCP stream to prevent buffer splitting."""
+    data = bytearray()
+    while len(data) < n:
+        packet = sock.recv(n - len(data))
+        if not packet:
+            return None
+        data.extend(packet)
+    return bytes(data)
+
+def connect_to_target():
+    """Hacker-style persistent connection loop. Never dies on a network drop."""
+    while True:
+        try:
+            print(f"[*] Attempting to connect to DEFENDER Engine ({TARGET_IP}:{PORT})...")
+            client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            client.settimeout(5.0) 
+            client.connect((TARGET_IP, PORT))
+            client.settimeout(None) 
+            print("[+] Connected to Inference Engine!")
+            return client
+        except Exception as e:
+            print(f"[-] Connection failed ({e}). Retrying in 3 seconds...")
+            time.sleep(3)
+
+# --- HARDWARE SETUP ---
 cap = cv2.VideoCapture(0)
+time.sleep(1.0) # Hardware warmup
 
-print("Starting DEFENDER live detection feed. Press 'q' to exit.")
+# --- MAIN SURVIVAL LOOP ---
+while True:
+    client_socket = connect_to_target()
+    prev_frame_time = 0
 
-while cap.isOpened():
-    # Read a frame from the webcam
-    success, frame = cap.read()
-    if not success:
-        print("Error: Could not read frame from camera.")
-        break
+    try:
+        while True:
+            ret, frame = cap.read()
+            
+            if not ret or frame is None: 
+                continue
 
-    # Run YOLO inference on the current frame
-    # conf=0.5 filters out weak detections; adjust this based on your lighting/environment
-    results = model.predict(source=frame, conf=0.70, show=False)
+            frame = cv2.flip(frame, 1)
+            start_time = time.time()
 
-    # The results object contains the bounding boxes and labels. 
-    # .plot() automatically draws them onto the image.
-    annotated_frame = results[0].plot()
+            # 1. Compress and Prepare Frame
+            frame_resized = cv2.resize(frame, (TARGET_SIZE, TARGET_SIZE))
+            _, img_encoded = cv2.imencode('.jpg', frame_resized, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+            data = img_encoded.tobytes()
 
-    # Display the live feed
-    cv2.imshow("DEFENDER: Animal Intrusion Prevention System", annotated_frame)
+            # 2. Push Frame to Engine
+            client_socket.sendall(struct.pack("<I", len(data)) + data) 
 
-    # Wait for 1 millisecond and check if the 'q' key is pressed to exit
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+            # 3. Pull Telemetry Count
+            count_data = recvall(client_socket, 4)
+            if not count_data: 
+                print("[!] Engine disconnected. Dropping back to reconnect loop.")
+                break 
+            
+            obj_count = struct.unpack("<i", count_data)[0]
 
-# Safely release the camera and close the window when done
-cap.release()
-cv2.destroyAllWindows()
+            if obj_count < 0 or obj_count > 1000:
+                print(f"[!] Network glitch: Invalid count {obj_count}. Skipping frame.")
+                continue
+
+            # 4. Pull Bounding Boxes
+            if obj_count > 0:
+                bytes_needed = obj_count * 24
+                det_data = recvall(client_socket, bytes_needed)
+                if not det_data: break
+
+                for i in range(obj_count):
+                    chunk = det_data[i*24 : (i+1)*24]
+                    x, y, w, h, label_idx, prob = struct.unpack("<ffffif", chunk)
+                    
+                    # 5. Draw Local Diagnostics
+                    color = COLORS[label_idx % len(COLORS)]
+                    label_text = f"{CLASS_NAMES.get(label_idx, 'Unknown')} {int(prob*100)}%"
+                    
+                    cv2.rectangle(frame_resized, (int(x), int(y)), (int(x+w), int(y+h)), color, 2)
+                    cv2.putText(frame_resized, label_text, (int(x), int(y)-5), 
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.4, color, 1)
+
+            # --- HUD & DIAGNOSTICS ---
+            end_time = time.time()
+            latency_ms = (end_time - start_time) * 1000 
+            
+            new_frame_time = time.time()
+            fps = 1 / (new_frame_time - prev_frame_time) if (new_frame_time - prev_frame_time) > 0 else 0
+            prev_frame_time = new_frame_time
+
+            cv2.rectangle(frame_resized, (0, 0), (160, 40), (0, 0, 0), -1)
+            cv2.putText(frame_resized, f"FPS: {int(fps)}", (10, 20), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1)
+            cv2.putText(frame_resized, f"Lat: {int(latency_ms)}ms", (10, 35), 
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
+
+            cv2.imshow("DEFENDER Local Feed", frame_resized)
+            
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                cap.release()
+                client_socket.close()
+                cv2.destroyAllWindows()
+                exit()
+
+    except (ConnectionResetError, BrokenPipeError, struct.error) as e:
+        print(f"[!] Stream interrupted: {e}")
+        client_socket.close()
+
