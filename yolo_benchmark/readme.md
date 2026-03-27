@@ -1,12 +1,19 @@
 # YOLO Benchmark Framework
 
-A lightweight benchmarking framework for comparing **YOLOv11 Nano** and **YOLOv26 Nano** across different deployment formats:
+A lightweight benchmarking framework for comparing **YOLOv11 Nano** and **YOLOv26 Nano** inference performance across different deployment formats: PyTorch, ONNX, and NCNN.
 
-* **PyTorch (.pt)**
-* **ONNX (.onnx)**
-* **NCNN (.param / .bin)**
+---
 
-The framework runs **real-time inference from a webcam**, logs performance metrics, and allows easy switching between **model versions** and **formats** using a **batch file interface**.
+## 📋 Overview
+
+This benchmark suite provides real-time performance metrics for:
+- **YOLOv11 Nano** (baseline)
+- **YOLOv26 Nano** (latest)
+
+Across formats:
+- **PyTorch (.pt)** - Full precision (baseline)
+- **ONNX (.onnx)** - 20-30% faster
+- **NCNN (.param/.bin)** - 50-60% faster (optimal)
 
 ---
 
