@@ -11,6 +11,7 @@ A comprehensive real-time object detection system for African wildlife with auto
 - [Key Components](#key-components)
 - [Folder Structure](#folder-structure)
 - [Quick Start](#quick-start)
+- [WSL 2 Instrumentation and Testing](#wsl-2-instrumentation-and-testing)
 - [Model Versions](#model-versions)
 - [Tech Stack](#tech-stack)
 
@@ -89,16 +90,16 @@ A comprehensive real-time object detection system for African wildlife with auto
 | **`yolo_benchmark/`** | Performance comparison framework (PyTorch vs ONNX vs NCNN) |
 | **`ncnn/`** | NCNN framework source (core inference library) |
 
-### Root Level Files
+### Important Files
 
 | File | Purpose |
 |------|---------|
-| **`ptz_bridge.py`** | Main PTZ controller - bridges Pi inference to ESP32 servo |
-| **`track.py`** | Targeting algorithm & Kalman filter tracking |
-| **`tracker.py`** | Object tracking & persistence engine |
-| **`live-cam.py`** | Webcam capture & streaming utility |
-| **`best.pt`** | Backup YOLOv8 model checkpoint |
-| **`yolov8n.pt`** | YOLOv8 Nano baseline model |
+| **`turret_target/arduino/app.py`** | PTZ controller using Flask stream/data and serial output |
+| **`turret_target/arduino/Angles.py`** | Pan/tilt angle helper |
+| **`run_on_windows_to_test/live-cam.py`** | Webcam capture and TCP camera client |
+| **`Yolo26_v3/defender_server.py`** | Flask MJPEG stream and detection JSON API |
+| **`v26nano/v26.pt`** | YOLOv26 Nano PyTorch model |
+| **`v11nano/v11.pt`** | YOLOv11 Nano reference model |
 
 ---
 
@@ -111,29 +112,33 @@ A comprehensive real-time object detection system for African wildlife with auto
 - Raspberry Pi 4 with NCNN installed
 - ESP32 dev board with servo drivers
 
-### 1. Setup Detection (Laptop/PC)
+### 1. Setup the Camera Client (Laptop/PC)
 
 ```bash
 # Install dependencies
 pip install opencv-python numpy flask flask-cors
 
-# Start PTZ Bridge
-python ptz_bridge.py --esp 192.168.1.100
+# Run against a WSL engine
+python run_on_windows_to_test/live-cam.py --wsl
+
+# Or run against a custom engine IP
+python run_on_windows_to_test/live-cam.py --ip <engine-ip>
 ```
 
-### 2. Deploy Model (Raspberry Pi)
+### 2. Deploy the C++ Engine (Raspberry Pi or WSL)
 
 ```bash
 cd Yolo26_v3
-mkdir build && cd build
-cmake ..
-make
-./YoloV8 --model model.ncnn.param --input /dev/video0
+mkdir -p build
+cmake -S . -B build -Dncnn_DIR=<path-to-ncnn-cmake-config>
+cmake --build build --target YoloV8
+./build/YoloV8
 ```
 
-### 3. Configure ESP32
+### 3. Optional: Configure the ESP32
 
-Upload firmware from `turret_target/claude/esp32.ino` to your ESP32 board.
+Upload `turret_target/arduino/code.ino` to your Arduino-compatible servo
+controller.
 
 ### 4. Run Full System
 
@@ -142,8 +147,8 @@ Upload firmware from `turret_target/claude/esp32.ino` to your ESP32 board.
 cd Yolo26_v3/build
 ./YoloV8
 
-# Terminal 2: Laptop bridge & PTZ control
-python ptz_bridge.py --esp 192.168.1.100
+# Terminal 2: Camera client
+python run_on_windows_to_test/live-cam.py --ip <engine-ip>
 ```
 
 ---
@@ -208,15 +213,15 @@ See individual README files in each folder for detailed information:
 
 ### Key Parameters
 
-**Distance Calculation** (in `track.py`):
+**Distance and angle calculation** (in `turret_target/arduino/app.py`):
 ```python
-REAL_WIDTHS = {
-    0: 2.5,   # Buffalo  (~2.5m shoulder width)
-    1: 3.0,   # Elephant (~3.0m)
-    2: 1.8,   # Rhino    (~1.8m)
-    3: 1.4,   # Zebra    (~1.4m)
-}
-FOCAL_LENGTH_PX = 600.0  # Tune per camera
+Z_real = 8000 / h
+X_real = dx * (6.3 / h) * GAIN_X
+Y_real = dy * (6.3 / h) * GAIN_Y
+
+GAIN_X = 2.5
+GAIN_Y = 2.0
+ANGLE_GAIN = 2
 ```
 
 **Servo Control** (in `turret_target/`):
@@ -224,37 +229,35 @@ FOCAL_LENGTH_PX = 600.0  # Tune per camera
 - Tilt range: Typically 45-135°
 - Update frequency: Adjustable
 
-**Network Settings** (in `ptz_bridge.py`):
+**Network Settings** (in `turret_target/arduino/app.py`):
 ```bash
-python ptz_bridge.py --esp 192.168.1.100 --wsl
+python turret_target/arduino/app.py --wsl
 # or
-python ptz_bridge.py --esp 192.168.1.100 --ip 100.122.74.118
+python turret_target/arduino/app.py --ip 100.122.74.118
 ```
 
 ---
 
 ## 📖 API Reference
 
-### PTZ Bridge (`ptz_bridge.py`)
+### PTZ Controller (`turret_target/arduino/app.py`)
 
 **Command Line:**
 ```
-python ptz_bridge.py --esp <ESP_IP> [--wsl | --ip ENGINE_IP] [--show] [--flip]
+python turret_target/arduino/app.py [--wsl | --ip ENGINE_IP]
 ```
 
 **Arguments:**
-- `--esp` (required): ESP32 IP address
-- `--wsl`: Engine on WSL (127.0.0.1:8888)
-- `--ip`: Custom engine IP
-- `--show`: Display preview window
-- `--flip`: Flip preview vertically
+- `--wsl`: Flask backend on WSL (127.0.0.1:5000)
+- `--ip`: Custom Flask backend IP (port 5000)
 
-### Tracking Engine (`track.py`)
+The controller currently opens the serial device `COM6` at 9600 baud.
+
+### Angle Helper (`turret_target/arduino/Angles.py`)
 
 **Main Functions:**
-- `TargetingEngine`: Converts bounding boxes to pan/tilt angles
-- `Kalman Filter`: Smooths target position
-- Distance estimation from bounding box size
+- `turret`: Converts object offsets and distance into pan/tilt angles
+- Clamps output angles to the 0-180 degree range
 
 ---
 
@@ -292,6 +295,120 @@ mkdir build && cd build
 cmake ..
 make
 ```
+
+### WSL 2 Instrumentation and Testing
+
+The instrumentation launcher is compatible with Ubuntu WSL 2. Run these
+commands from the repository root inside WSL.
+
+#### 1. Validate the launcher without starting processes
+
+```bash
+python3 launch/controller.py \
+  --profile normal \
+  --config launch/profiles.yaml \
+  --dry-run
+```
+
+The dry-run command validates the profile and configuration without starting
+the production engine or instrumentation modules.
+
+#### 2. Build the C++ engine for WSL
+
+The existing `Yolo26_v3/build/YoloV8` binary is not present in a fresh
+checkout. Build it in WSL using an installed NCNN CMake configuration directory:
+
+```bash
+cmake -S Yolo26_v3 -B Yolo26_v3/build \
+  -DENABLE_PROFILING=ON \
+  -Dncnn_DIR=<path-to-ncnn-cmake-config>
+
+cmake --build Yolo26_v3/build --target YoloV8
+```
+
+Replace `<path-to-ncnn-cmake-config>` with the directory containing
+`ncnnConfig.cmake` or `ncnn-config.cmake`.
+
+#### 3. Start a profile
+
+```bash
+chmod +x launch/defender.sh
+./launch/defender.sh normal
+```
+
+Available profiles:
+
+- `normal`: production engine only; instrumentation disabled.
+- `lightweight`: C++ profiler, camera profiler, system monitor, and network
+  monitor.
+- `performance`: lightweight modules plus frame-flow analysis.
+- `accuracy`: selects the offline accuracy evaluator; invoke it through the
+  Python API with labelled data.
+- `endurance`: system/network monitoring plus the offline reliability
+  evaluator.
+- `full_research`: selects all compatible modules; offline evaluators still
+  require Python API invocation.
+
+The controller checks port `8888`. If an engine is already running there, it
+does not restart it.
+
+Stop the controller with `Ctrl+C`.
+
+For frame-flow and network analysis, point the analyzers at the controller
+telemetry file:
+
+```bash
+DEFENDER_FRAME_FLOW_SOURCE_PATH=instrumentation_output/launch/telemetry.csv \
+DEFENDER_NETWORK_MONITOR_SOURCE_PATH=instrumentation_output/launch/telemetry.csv \
+./launch/defender.sh performance
+```
+
+#### 4. Run the camera client from WSL
+
+The `lightweight` and `performance` profiles start the camera client with its
+default target. To explicitly route a separately launched client to an engine
+in the same WSL instance, first start the production engine with `normal`, then
+run the client in another terminal:
+
+```bash
+./launch/defender.sh normal
+```
+
+```bash
+python3 run_on_windows_to_test/live-cam.py --profile --wsl
+```
+
+For a custom engine IP, use:
+
+```bash
+python3 run_on_windows_to_test/live-cam.py \
+  --profile \
+  --ip <engine-ip>
+```
+
+WSL2 camera access is not guaranteed by default. A camera device must be
+visible inside WSL, which may require USB device passthrough or equivalent
+configuration.
+
+#### 5. WSL output locations
+
+The launcher writes telemetry and controller summaries to:
+
+```text
+instrumentation_output/launch/telemetry.csv
+instrumentation_output/launch/telemetry.sqlite
+instrumentation_output/launch/collector_failures.jsonl
+instrumentation_output/launch/active_modules.json
+```
+
+The WSL runtime provides `/proc`, `/sys`, `/dev/shm`, Python 3, and OpenCV.
+OpenCV and camera availability should still be checked in the target WSL
+distribution before running a live camera experiment.
+
+Offline accuracy, robustness, reliability, power, reporting, and experiment
+management modules require Python API invocation because they use labelled
+datasets or existing result files. They do not change the production model
+execution.
 
 ---
 
@@ -341,7 +458,7 @@ For issues or questions:
 1. Check the individual folder READMEs
 2. Review benchmark results
 3. Check system architecture diagram
-4. Enable `--show` flag for debugging
+4. Run `live-cam.py` and inspect its local OpenCV preview
 
 ---
 
