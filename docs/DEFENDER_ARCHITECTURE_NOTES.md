@@ -1,4 +1,4 @@
-# DEFENDER — Technical Architecture Notes & Engineering Observations
+# DEFENDER — Architecture & Engineering Notes
 
 ## 1. Beyond Object Detection: A Multi-Component Edge-AI System
 An interesting characteristic of DEFENDER is that its architecture extends beyond running a neural network on an edge device.

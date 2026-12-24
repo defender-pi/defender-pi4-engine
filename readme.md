@@ -608,6 +608,7 @@ Potential areas for further development include:
 
 - [Usage, Testing & Measurement Manual](docs/DEFENDER_USAGE_TESTING_MEASUREMENT_GUIDE.md)
 - [Architecture & Engineering Notes](docs/DEFENDER_ARCHITECTURE_NOTES.md)
+- [Research Blueprint, Gaps & Validation Report](docs/DEFENDER_RESEARCH_BLUEPRINT_GAPS_AND_VALIDATION.md)
 
 ### What the manual covers
 
