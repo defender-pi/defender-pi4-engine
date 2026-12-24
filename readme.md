@@ -604,6 +604,39 @@ Potential areas for further development include:
 
 ---
 
+## Documentation
+
+- [Usage, Testing & Measurement Manual](docs/DEFENDER_USAGE_TESTING_MEASUREMENT_GUIDE.md)
+- [Architecture & Engineering Notes](docs/DEFENDER_ARCHITECTURE_NOTES.md)
+
+### What the manual covers
+
+- **Approach A:** Windows camera → WSL2 inference → RAM outputs → Flask API → browser/remote consumer.
+- **Approach B:** Laptop camera → Raspberry Pi 4/5 inference and API.
+- **Approach C:** Proposed independent camera node, edge inference and pan/tilt tracking.
+- Exact setup and execution sequences.
+- Normal versus instrumented execution.
+- Unit testing and integration testing.
+- Performance measurements and experiment methodology.
+- API and UI validation.
+- Troubleshooting.
+- Experiment reporting templates.
+- Explicit limitations and non-applicable measurements.
+
+### Verification performed
+
+- Python compilation: passed.
+- Launcher dry run: passed.
+- Instrumentation unit tests: 58 / 58 passed.
+
+One important outstanding dependency: the repository does not contain the matching `model.ncnn.bin` weights file. These checks therefore do not establish that live inference works.
+
+### Recommended development lifecycle
+
+Use Approach A as the standard development and benchmarking environment, Approach B for actual edge-deployment validation, and Approach C as the final integration target. This provides a coherent development-to-deployment lifecycle rather than three disconnected demonstrations.
+
+---
+
 ## Detailed Documentation
 See the existing component documentation for additional details:
 
