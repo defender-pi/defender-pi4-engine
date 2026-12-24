@@ -1,0 +1,64 @@
+{
+  "output_dir": "instrumentation_output/launch",
+  "production_command": [
+    "Yolo26_v3/build/YoloV8"
+  ],
+  "production_port": 8888,
+  "experiment_duration_seconds": null,
+  "dataset_version": null,
+  "profiles": {
+    "normal": {
+      "production": true,
+      "modules": []
+    },
+    "lightweight": {
+      "production": true,
+      "modules": [
+        "cpp_profiler",
+        "camera_profiler",
+        "system_monitor",
+        "network_monitor"
+      ]
+    },
+    "performance": {
+      "production": true,
+      "modules": [
+        "cpp_profiler",
+        "camera_profiler",
+        "system_monitor",
+        "network_monitor",
+        "frame_flow_analyzer"
+      ]
+    },
+    "accuracy": {
+      "production": true,
+      "modules": [
+        "accuracy_evaluator"
+      ]
+    },
+    "endurance": {
+      "production": true,
+      "modules": [
+        "system_monitor",
+        "network_monitor",
+        "reliability_evaluator"
+      ]
+    },
+    "full_research": {
+      "production": true,
+      "modules": [
+        "cpp_profiler",
+        "camera_profiler",
+        "system_monitor",
+        "network_monitor",
+        "frame_flow_analyzer",
+        "accuracy_evaluator",
+        "robustness_evaluator",
+        "reliability_evaluator",
+        "power_evaluator",
+        "reporting",
+        "experiment_manager"
+      ]
+    }
+  }
+}

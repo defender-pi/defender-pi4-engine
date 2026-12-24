@@ -15,10 +15,12 @@
 //modified 1-14-2023 Q-engineering
 
 #include "yoloV8.h"
+#include "profiler.hpp"
 
 #include <opencv2/core/core.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
 
+using defender_profiler::Profiler;
 
 
     const char* class_names[] = {
@@ -366,6 +368,13 @@ int YoloV8::load(const char* param_file, const char* bin_file, int _target_size)
 }
 int YoloV8::detect(const cv::Mat& rgb, std::vector<Object>& objects, float prob_threshold, float nms_threshold)
 {
+#if ENABLE_PROFILING
+    Profiler::TimingScope total_scope(
+        Profiler::instance(), Profiler::Stage::TOTAL_ENGINE_PROCESSING);
+    Profiler::TimingScope input_scope(
+        Profiler::instance(), Profiler::Stage::INPUT_IMAGE_PREPARATION);
+#endif
+
     int width = rgb.cols;
     int height = rgb.rows;
 
@@ -386,10 +395,23 @@ int YoloV8::detect(const cv::Mat& rgb, std::vector<Object>& objects, float prob_
         w = w * scale;
     }
 
+#if ENABLE_PROFILING
+    input_scope.stop();
+    Profiler::TimingScope resize_scope(
+        Profiler::instance(),
+        Profiler::Stage::IMAGE_RESIZE_AND_COLOR_CONVERSION);
+#endif
+
     // ncnn::Mat in = ncnn::Mat::from_pixels_resize(rgb.data, ncnn::Mat::PIXEL_RGB2BGR, width, height, w, h);
     // Corrected channel swapping: BGR to RGB
     ncnn::Mat in = ncnn::Mat::from_pixels_resize(rgb.data, ncnn::Mat::PIXEL_BGR2RGB, width, height, w, h);
 
+#if ENABLE_PROFILING
+    resize_scope.stop();
+    Profiler::TimingScope input_tensor_scope(
+        Profiler::instance(),
+        Profiler::Stage::NCNN_INPUT_TENSOR_PREPARATION);
+#endif
 
     // // pad to target_size rectangle
     // int wpad = (w + 31) / 32 * 32 - w;
@@ -413,16 +435,33 @@ int YoloV8::detect(const cv::Mat& rgb, std::vector<Object>& objects, float prob_
 
     ex.input("in0", in_pad);
 
+#if ENABLE_PROFILING
+    input_tensor_scope.stop();
+    Profiler::TimingScope inference_scope(
+        Profiler::instance(),
+        Profiler::Stage::NCNN_INFERENCE_AND_OUTPUT_EXTRACTION);
+#endif
+
     std::vector<Object> proposals;
 
     ncnn::Mat out;
     ex.extract("out0", out);
+
+#if ENABLE_PROFILING
+    inference_scope.stop();
+    Profiler::TimingScope decode_scope(
+        Profiler::instance(),
+        Profiler::Stage::BBOX_DECODING_AND_CONFIDENCE_FILTERING);
+#endif
 
     std::vector<int> strides = {8, 16, 32}; // might have stride=64
     std::vector<GridAndStride> grid_strides;
     generate_grids_and_stride(in_pad.w, in_pad.h, strides, grid_strides);
     generate_proposals(grid_strides, out, prob_threshold, proposals);
 
+#if ENABLE_PROFILING
+    decode_scope.stop();
+#endif
     
 
     // // sort all proposals by score from highest to lowest
@@ -463,7 +502,14 @@ for (int c = 0; c < num_classes; c++)
     qsort_descent_inplace(class_proposals);
 
     std::vector<int> picked;
+#if ENABLE_PROFILING
+    Profiler::TimingScope nms_scope(
+        Profiler::instance(), Profiler::Stage::NMS);
+#endif
     nms_sorted_bboxes(class_proposals, picked, nms_threshold);
+#if ENABLE_PROFILING
+    nms_scope.stop();
+#endif
 
     for (size_t i = 0; i < picked.size(); i++)
         final_objects.push_back(class_proposals[picked[i]]);

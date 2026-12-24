@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DEFENDER telemetry record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "experiment_id",
+    "session_id",
+    "frame_id",
+    "timestamp",
+    "component",
+    "metric_name",
+    "metric_value",
+    "metric_unit",
+    "measurement_source",
+    "metric_type"
+  ],
+  "properties": {
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timestamp": {
+      "type": "number"
+    },
+    "component": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric_value": {
+      "type": "number"
+    },
+    "metric_unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "measurement_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metric_type": {
+      "type": "string",
+      "enum": [
+        "counter",
+        "gauge",
+        "histogram",
+        "timing"
+      ]
+    }
+  }
+}

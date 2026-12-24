@@ -449,6 +449,7 @@
 #include <cstdio>
 #include <chrono>
 #include "yoloV8.h"
+#include "profiler.hpp"
 #include <opencv2/opencv.hpp>
 #include <vector>
 #include <sys/socket.h>
@@ -456,6 +457,9 @@
 #include <unistd.h>
 #include <fstream>
 #include <iostream>
+
+using defender_profiler::Profiler;
+using defender_profiler::ProfilerConfig;
 
 // Force the struct to be exactly 24 bytes to match Python's '<ffffif'
 #pragma pack(push, 1)
@@ -473,6 +477,12 @@ float nms_threshold  = 0.45f;
 
 int main()
 {
+#if ENABLE_PROFILING
+    ProfilerConfig profiler_config = ProfilerConfig::from_env();
+    profiler_config.enabled = true;
+    Profiler::instance().start(profiler_config);
+#endif
+
     int server_fd, new_socket;
     struct sockaddr_in address;
     int opt = 1;
@@ -537,6 +547,10 @@ int main()
             frame = cv::imdecode(img_buffer, cv::IMREAD_COLOR);
             if (frame.empty()) continue;
 
+#if ENABLE_PROFILING
+            Profiler::instance().set_frame_id(frame_id + 1);
+#endif
+
             objects.clear();
             yolov8.detect(frame, objects, conf_threshold, nms_threshold);
 
@@ -545,10 +559,18 @@ int main()
             send(new_socket, &count, sizeof(int32_t), 0);
 
             if(count > 0) {
+#if ENABLE_PROFILING
+                Profiler::TimingScope serialization_scope(
+                    Profiler::instance(),
+                    Profiler::Stage::DETECTION_SERIALIZATION);
+#endif
                 std::vector<TransferBox> sendList;
                 for(const auto& obj : objects) {
                     sendList.push_back({obj.rect.x, obj.rect.y, obj.rect.width, obj.rect.height, obj.label, obj.prob});
                 }
+#if ENABLE_PROFILING
+                serialization_scope.stop();
+#endif
                 send(new_socket, sendList.data(), sendList.size() * sizeof(TransferBox), 0);
             }
 
@@ -643,5 +665,8 @@ int main()
     }
 
     close(server_fd);
+#if ENABLE_PROFILING
+    Profiler::instance().stop();
+#endif
     return 0;
 }

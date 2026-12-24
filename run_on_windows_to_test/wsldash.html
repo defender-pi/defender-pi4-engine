@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFENDER WSL 416x416 Engine</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        #dashboard-header {
+            background: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            display: inline-flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .metric {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00ffcc;
+            background: #000;
+            padding: 8px 15px;
+            border-radius: 4px;
+            border: 1px solid #444;
+        }
+
+        #video-container {
+            position: relative;
+            display: inline-block;
+            border: 2px solid #444;
+            border-radius: 4px;
+            background-color: #000;
+            box-shadow: 0px 0px 20px rgba(0, 255, 204, 0.1);
+        }
+
+        #live-stream {
+            display: block;
+            width: 100%;
+            /* Kept a clean scale up for the 416x416 inference size */
+            max-width: 832px; 
+            height: auto;
+            image-rendering: pixelated; 
+        }
+
+        #bbox-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="dashboard-header">
+        <span class="metric" id="status-text">🔴 STATUS: OFFLINE</span>
+        <span class="metric" id="fps-text">FRAME: ---</span>
+        <span class="metric" id="det-text">TARGETS: 0</span>
+    </div>
+
+    <br>
+
+    <div id="video-container">
+        <img id="live-stream" src="http://localhost:5000/stream" alt="Awaiting Stream...">
+        <canvas id="bbox-canvas"></canvas>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        // Pointing to the web server running inside WSL
+        const WSL_IP = "http://localhost:5000"; 
+        
+        // MATCHED TO C++ BACKEND (Crucial for box scaling)
+        const INFERENCE_SIZE = 416; 
+        
+        // Classes specific to the farm defense system
+        const CLASS_NAMES = {
+            0: "Buffalo",
+            1: "Elephant",
+            2: "Rhino",
+            3: "Zebra"
+        };
+        const COLORS = ["#00FFFF", "#FF4500", "#FFD700", "#00FF00"];
+
+        // --- DOM ELEMENTS ---
+        const video = document.getElementById('live-stream');
+        const canvas = document.getElementById('bbox-canvas');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('status-text');
+        const fpsEl = document.getElementById('fps-text');
+        const detEl = document.getElementById('det-text');
+
+        let lastFrameId = -1;
+        let isRunning = true;
+
+        // --- CANVAS SYNC ---
+        function syncCanvasSize() {
+            if (video.clientWidth === 0) return; // Wait for image to load
+            canvas.width = video.clientWidth;
+            canvas.height = video.clientHeight;
+        }
+        
+        video.addEventListener('load', syncCanvasSize);
+        window.addEventListener('resize', syncCanvasSize);
+
+        // --- DATA POLLING ENGINE ---
+        async function fetchTelemetry() {
+            if (!isRunning) return;
+
+            try {
+                // Fetching from WSL local server
+                const response = await fetch(`${WSL_IP}/data`, { cache: "no-store" });
+                if (!response.ok) throw new Error("API Offline");
+
+                const data = await response.json();
+                
+                if (!data || data.frame_id === undefined) {
+                    throw new Error("Awaiting Telemetry");
+                }
+
+                statusEl.innerText = "🟢 STATUS: SECURE";
+                statusEl.style.color = "#00FF00";
+
+                lastFrameId = data.frame_id;
+                renderBoxes(data);
+
+            } catch (err) {
+                // UI Fallback on network drop
+                statusEl.innerText = "🔴 STATUS: DISCONNECTED";
+                statusEl.style.color = "#FF0000";
+                fpsEl.innerText = "FRAME: ---";
+                detEl.innerText = "TARGETS: 0";
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Self-pacing loop
+            setTimeout(fetchTelemetry, 33); 
+        }
+
+        // --- RENDER ENGINE ---
+        function renderBoxes(data) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const boxes = data.boxes || [];
+
+            fpsEl.innerText = `FRAME: ${data.frame_id}`;
+            detEl.innerText = `TARGETS: ${boxes.length}`;
+
+            // Calculate scaling multipliers from the 416x416 tensor space to the UI space
+            const scaleX = canvas.width / INFERENCE_SIZE;
+            const scaleY = canvas.height / INFERENCE_SIZE;
+
+            boxes.forEach(box => {
+                const x = box.x * scaleX;
+                const y = box.y * scaleY;
+                const w = box.w * scaleX;
+                const h = box.h * scaleY;
+
+                const label = CLASS_NAMES[box.label] || `UNKNOWN`;
+                const color = COLORS[box.label % COLORS.length];
+                const prob = (box.prob * 100).toFixed(0);
+
+                // 1. Draw Bounding Box
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 3;
+                ctx.strokeRect(x, y, w, h);
+
+                // 2. Draw Label Background
+                ctx.fillStyle = color;
+                ctx.font = "bold 14px 'Courier New'";
+                const labelText = `[${label} ${prob}%]`;
+                const textWidth = ctx.measureText(labelText).width;
+                
+                ctx.fillRect(x, y - 22, textWidth + 10, 22);
+
+                // 3. Draw Label Text
+                ctx.fillStyle = "#000000"; 
+                ctx.fillText(labelText, x + 5, y - 6);
+            });
+        }
+
+        fetchTelemetry();
+
+    </script>
+</body>
+</html> 

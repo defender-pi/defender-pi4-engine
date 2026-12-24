@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+
+# Build outputs
+Yolo26_v3/build/
+build/
+build*/
+
+# Generated experiment data
+instrumentation_output/
+
+# Local planning and commit notes
+/plan.md
+/git_commit_runbook.md
+/wsl_commmands.md
+
+# Runtime and temporary files
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.tmp
+*.pid
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

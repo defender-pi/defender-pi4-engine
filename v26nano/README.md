@@ -221,21 +221,21 @@ make -j4
 
 ---
 
-## 🔧 Configuration & Tuning
+## ⚙️ Configuration & Tuning
 
 ### Inference Parameters
 
 ```python
 # YOLOv26 optimal settings
-model = YOLO("v26.pt")
+model = YOLO("v26nano/v26.pt")
 
-# Best accuracy (slower)
+# Best accuracy (slower, ~100-120ms per frame)
 results = model(frame, conf=0.35, iou=0.4, imgsz=640)
 
-# Balanced
+# Balanced (recommended, ~90-95ms per frame)
 results = model(frame, conf=0.45, iou=0.45, imgsz=640)
 
-# Best speed (RTX 4090 / Pi)
+# Best speed (fastest, ~50-60ms per frame)
 results = model(frame, conf=0.5, iou=0.5, imgsz=416)
 ```
 
